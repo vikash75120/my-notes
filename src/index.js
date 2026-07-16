@@ -1,5 +1,8 @@
 import express from 'express';
 import notesRoutes from './routes/notes.routes.js'
+import requestLogger from './middleware/requestLogger.js'
+import notFoundHandler from './middleware/notFoundHandler.js'
+import errorHandler from './middleware/errorHandler.js'
 
 const app = express();
 const port = 8000;
@@ -10,15 +13,14 @@ app.get('/', (req, res) => {
   console.log("Hello world")
 });
 
+app.use(requestLogger);
 app.use(express.json());
 
 app.use("/notes", notesRoutes);
 
-app.use((req, res) => {
-    res.status(404).json({
-        error: {message: `Route '${req.originalUrl}' not found`}
-    });
-});
+app.use(notFoundHandler);
+
+app.use(errorHandler);
 
 app.listen(port,()=>{
     console.log(`app is running on PORT: ${port}`)
